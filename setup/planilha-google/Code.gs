@@ -29,6 +29,7 @@ const SHEETS = {
       ['Telefone', function (d) { return d.phone; }],
       ['Idade', function (d) { return d.age; }],
       ['Turma', function (d) { return d.program; }],
+      ['Turno', function (d) { return d.shift; }],
       ['WhatsApp', function (d) { return d.whatsapp; }],
       ['Status', function () { return 'Novo'; }],
     ],
@@ -58,7 +59,7 @@ const SHEETS = {
 
 // Abrir a URL do script no navegador mostra qual versão do código está respondendo.
 // (Serve para conferir se a URL cadastrada na Cloudflare é a implantação certa.)
-const VERSION = '25/11/2026 · grava pelo nome da coluna';
+const VERSION = '01/12/2026 · coluna Turno';
 function doGet() {
   return ContentService.createTextOutput('English Book Club · script da planilha · versão ' + VERSION);
 }
@@ -160,7 +161,7 @@ function testarPlanilha() {
     Logger.log(doPost({ postData: { contents: JSON.stringify(data) } }).getContent());
   }
   send({ name: 'TESTE — pode apagar', studentName: 'Aluno teste', phone: '(11) 98765-4321', age: '10',
-    program: 'Little Reads', whatsapp: 'https://wa.me/5511987654321' });
+    program: 'Little Reads', shift: 'Matutino', whatsapp: 'https://wa.me/5511987654321' });
   send({ type: 'nivelamento', studentName: 'TESTE — pode apagar', age: '12', name: 'Responsável teste',
     phone: '(11) 98765-4321', score: '30 de 52', level: 'B1 · Intermediário', blocks: ['9 de 9', '7 de 8', '8 de 11', '5 de 12', '1 de 12'],
     missed: '3, 12', answers: '1b 2b 3-', whatsapp: 'https://wa.me/5511987654321' });

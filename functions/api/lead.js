@@ -17,6 +17,7 @@ import {
 } from './_lib.js';
 
 const PROGRAMS = ['Little Reads', 'Book & Talk', 'Ainda não sei'];
+const SHIFTS = ['Matutino', 'Vespertino', 'Sem preferência'];
 const AGES = ['8', '9', '10', '11', '12', '13', '14', '15', '16', '17'];
 
 // Ano da próxima turma (fevereiro ou agosto, horário de Brasília) — igual ao site
@@ -51,6 +52,7 @@ function emailHtml(lead, savedToSheet) {
           ${emailRow('Responsável', escapeHtml(lead.name))}
           ${emailRow('Telefone', escapeHtml(lead.phone))}
           ${emailRow('Interesse', escapeHtml(lead.program))}
+          ${emailRow('Turno', escapeHtml(lead.shift))}
         </table>
         ${whatsappButton(lead.whatsapp)}`,
   });
@@ -64,7 +66,8 @@ function emailText(lead, savedToSheet) {
     `Idade do aluno: ${lead.age} anos\n` +
     `Responsável: ${lead.name}\n` +
     `Telefone: ${lead.phone}\n` +
-    `Interesse: ${lead.program}\n\n` +
+    `Interesse: ${lead.program}\n` +
+    `Turno: ${lead.shift}\n\n` +
     `WhatsApp: ${lead.whatsapp}\n\n` +
     `Recebido em ${lead.date}`;
 }
@@ -90,12 +93,14 @@ export async function onRequestPost({ request, env }) {
   const phoneDigits = normalizePhone(body.phone);
   const age = clean(body.age, 2);
   const program = clean(body.program, 30);
+  const shift = clean(body.shift, 30);
 
   if (!name) return json({ error: 'invalid_name' }, 400);
   if (!phoneDigits) return json({ error: 'invalid_phone' }, 400);
   if (!studentName) return json({ error: 'invalid_student_name' }, 400);
   if (!AGES.includes(age)) return json({ error: 'invalid_age' }, 400);
   if (!PROGRAMS.includes(program)) return json({ error: 'invalid_program' }, 400);
+  if (!SHIFTS.includes(shift)) return json({ error: 'invalid_shift' }, 400);
 
   const lead = {
     name,
@@ -103,6 +108,7 @@ export async function onRequestPost({ request, env }) {
     phone: formatPhone(phoneDigits),
     age,
     program,
+    shift,
     date: nowBrasilia(),
     whatsapp: whatsappLink(phoneDigits, whatsappMessage(name, studentName, program)),
   };
@@ -110,7 +116,7 @@ export async function onRequestPost({ request, env }) {
   // 3. Planilha primeiro, 4. depois o e-mail (que avisa se a planilha falhou)
   const savedToSheet = await saveToSheet(env, lead);
   const emailSent = await sendEmail(env, {
-    subject: `Novo cadastro na lista de espera: ${studentName}, ${age} anos (${program})`,
+    subject: `Novo cadastro na lista de espera: ${studentName}, ${age} anos (${program}, ${shift})`,
     text: emailText(lead, savedToSheet),
     html: emailHtml(lead, savedToSheet),
   });

@@ -282,7 +282,8 @@ var COUNTDOWN_DATE = '2026-12-11T00:00:00-03:00';
     invalid_name: 'Confira o nome do responsável.',
     invalid_student_name: 'Confira o nome do aluno.',
     invalid_age: 'Selecione a idade do aluno.',
-    invalid_program: 'Selecione a turma de interesse.'
+    invalid_program: 'Selecione a turma de interesse.',
+    invalid_shift: 'Selecione o turno de preferência.'
   };
 
   // DDDs que existem no Brasil
