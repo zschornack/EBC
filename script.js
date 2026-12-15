@@ -212,43 +212,42 @@
 })();
 
 
-// PRÓXIMA ABERTURA DE TURMAS
-// As turmas começam em 1º de fevereiro e 1º de agosto, à meia-noite de Brasília.
-// Esta regra é usada pelo contador e pelo ano da lista de espera.
-function nextLaunchDate(now) {
+// DATAS QUE SE REPETEM TODO ANO
+// Tudo aqui se atualiza sozinho, ano após ano: não é preciso trocar datas no código.
+// Cada lista tem os dias do ano em que algo acontece, no formato [mês, dia].
+// Para mudar uma data, é só trocar os números (valem a partir da meia-noite de Brasília).
+var REVEAL_DATES = [[6, 12], [12, 12]]; // contador: novidades reveladas em 12 de junho e 12 de dezembro
+var CLASS_DATES = [[2, 1], [8, 1]];     // início das turmas: 1º de fevereiro e 1º de agosto
+
+// Devolve a próxima data da lista que ainda não passou
+function nextDate(dates, now) {
   var year = now.getUTCFullYear();
-  // Meia-noite em Brasília = 03:00 em UTC. Meses em JS começam em 0 (0 = jan).
-  var candidates = [
-    Date.UTC(year, 1, 1, 3),     // 1º de fevereiro deste ano
-    Date.UTC(year, 7, 1, 3),     // 1º de agosto deste ano
-    Date.UTC(year + 1, 1, 1, 3)  // 1º de fevereiro do ano que vem
-  ];
-  return candidates.find(function (date) { return date > now.getTime(); });
+  var candidates = [];
+  [year, year + 1].forEach(function (y) {
+    // Meia-noite em Brasília = 03:00 em UTC. Meses em JS começam em 0, por isso o "- 1".
+    dates.forEach(function (d) { candidates.push(Date.UTC(y, d[0] - 1, d[1], 3)); });
+  });
+  return Math.min.apply(null, candidates.filter(function (date) { return date > now.getTime(); }));
 }
 
 
 // ANO DA LISTA DE ESPERA
 // Mostra o ano da próxima turma: 2027 até a turma de agosto de 2027 começar, depois 2028, e assim por diante.
+// (O e-mail dos cadastros usa a mesma regra: função launchYear em functions/api/lead.js.)
 (function () {
-  var year = new Date(nextLaunchDate(new Date())).getUTCFullYear();
+  var year = new Date(nextDate(CLASS_DATES, new Date())).getUTCFullYear();
   document.querySelectorAll('[data-launch-year]').forEach(function (el) { el.textContent = year; });
   document.querySelectorAll('[data-launch-year-num]').forEach(function (el) { el.dataset.num = year + ' ?'; });
 })();
 
 
 // CONTAGEM REGRESSIVA
-// Conta até a data abaixo (horário de Brasília). Para mudar, é só trocar a data:
-// formato "ANO-MÊS-DIATHORA:MINUTO:SEGUNDO-03:00" (o -03:00 é o fuso de Brasília).
-// Depois que essa data passa, o contador volta sozinho a contar até a próxima
-// abertura de turma (1º de fevereiro ou 1º de agosto), então nunca fica zerado.
-var COUNTDOWN_DATE = '2026-12-11T00:00:00-03:00';
-
+// Conta até o próximo 12 de junho ou 12 de dezembro (REVEAL_DATES, lá em cima).
+// Quando chega a zero, recomeça sozinha até a data seguinte, 6 meses depois.
 (function () {
-  var fixedDate = Date.parse(COUNTDOWN_DATE);
-
   function update() {
     var now = new Date();
-    var target = fixedDate > now.getTime() ? fixedDate : nextLaunchDate(now);
+    var target = nextDate(REVEAL_DATES, now);
     var total = Math.floor((target - now.getTime()) / 1000);
     var values = {
       days: Math.floor(total / 86400),
