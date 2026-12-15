@@ -586,6 +586,9 @@ h3 { font-size: 1.7rem; }
 .bookshelf-heading > p { max-width: 390px; opacity: .8; }
 
 .shelf-hint { margin-bottom: 10px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .65; }
+/* "arraste para ver todos": só aparece nas telas em que os livros não cabem todos de uma vez */
+.shelf-hint-scroll { display: none; }
+@media (max-width: 1120px) { .shelf-hint-scroll { display: inline; } }
 
 /* estante com profundidade */
 .bookshelf {
